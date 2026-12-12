@@ -4,7 +4,7 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv()
-MODEL_NAME = os.getenv("MODEL_NAME")
+MODEL_NAME = os.getenv("MODEL_NAME") or ""
 
 # _______request classification___________
 def classify_request(question: str):
@@ -74,7 +74,7 @@ def classify_request(question: str):
     print("FULL CLASSIFIER RESPONSE:", response.message.model_dump())
 
     try:
-        result = json.loads(response.message.content)
+        result = json.loads(response.message.content or "{}")
         category = result.get("category")
         if category in ["greeting", "insurance", "out_of_scope", "unclear"]:
             return category

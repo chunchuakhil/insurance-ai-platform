@@ -12,7 +12,7 @@ import os
 from dotenv import load_dotenv
 
 load_dotenv()
-MODEL_NAME = os.getenv("MODEL_NAME")
+MODEL_NAME = os.getenv("MODEL_NAME") or ""
 
 
 def run_agent(question: str):
@@ -98,6 +98,5 @@ def run_agent(question: str):
     )
 
     # Step 7: Return the final answer
-    answer = final_response.message.content
-
+    answer = final_response.message.content or ""
     return {"answer": answer}
