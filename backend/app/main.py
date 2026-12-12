@@ -1,18 +1,21 @@
 
 from fastapi import FastAPI
 
-from app.api.routes.chat import router as chat_router
-
+from app.api.routes.agent import agent_router
 
 app = FastAPI(
-    title="Insurance Intelligence Platform",
-    description="Enterprise Health Insurance Intelligence API",
-    version="1.0.0",
+    title="Insurance AI Platform",
+    version="1.0.0"
 )
 
-app.include_router(chat_router)
+app.include_router(agent_router)
+
+
+@app.get("/")
+def home():
+    return {"message": "Insurance AI Platform is running"}
 
 
 @app.get("/health")
-def health_check():
+def health():
     return {"status": "healthy"}
