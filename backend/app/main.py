@@ -12,6 +12,11 @@ app.add_exception_handler(Exception, global_exception_handler)
 # ______register the routers______
 app.include_router(agent_router)
 
+# ___customer routes______
+from app.api.routes.customer import customer_router
+
+app.include_router(customer_router)
+
 
 @app.get("/")
 def home():
