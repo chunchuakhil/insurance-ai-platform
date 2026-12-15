@@ -1,4 +1,3 @@
-
 import ollama
 
 from app.services.classifier import classify_request
@@ -11,6 +10,7 @@ from app.tools.tool_definitions import tools
 import os
 from dotenv import load_dotenv
 from app.core.config import settings
+
 load_dotenv()
 MODEL_NAME = os.getenv("MODEL_NAME") or ""
 
@@ -22,14 +22,13 @@ logger.info("Agent service started")
 logger.warning("This is a test warning")
 logger.error("This is a test error")
 
+
 def run_agent(question: str):
     # Step 1: Classify the customer request
     category = classify_request(question)
 
     if category == "greeting":
-        return {
-            "answer": "Hello! How can I help you with your health insurance today?"
-        }
+        return {"answer": "Hello! How can I help you with your health insurance today?"}
 
     if category == "out_of_scope":
         return {
@@ -49,9 +48,7 @@ def run_agent(question: str):
     # Step 2: First LLM call - send question and available tools
     response = ollama.chat(
         model=settings.model_name,
-        
         messages=[
-          
             {
                 "role": "system",
                 "content": """
@@ -62,14 +59,11 @@ def run_agent(question: str):
                 - Use clear, simple English.
                 - If the customer requests another language,
                 politely explain that only English is supported.
-                """
+                """,
             },
-            {
-                "role": "user",
-                "content": question
-            }
+            {"role": "user", "content": question},
         ],
-        tools=tools
+        tools=tools,
     )
 
     # Step 3: Check whether the LLM requested a tool
@@ -96,9 +90,7 @@ def run_agent(question: str):
         result = get_claim_status_tool(**tool_arguments)
 
     else:
-        return {
-            "answer": "The requested operation is not supported."
-        }
+        return {"answer": "The requested operation is not supported."}
 
     # print("TOOL RESULT:", result)
     logger.info("Tool executed successfully: %s", tool_name)
@@ -107,17 +99,10 @@ def run_agent(question: str):
     final_response = ollama.chat(
         model=settings.model_name,
         messages=[
-            {
-                "role": "user",
-                "content": question
-            },
+            {"role": "user", "content": question},
             response.message,
-            {
-                "role": "tool",
-                "tool_name": tool_name,
-                "content": str(result)
-            }
-        ]
+            {"role": "tool", "tool_name": tool_name, "content": str(result)},
+        ],
     )
 
     # Step 7: Return the final answer

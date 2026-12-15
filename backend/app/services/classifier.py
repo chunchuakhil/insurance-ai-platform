@@ -7,6 +7,7 @@ from app.core.config import settings
 load_dotenv()
 MODEL_NAME = os.getenv("MODEL_NAME") or ""
 
+
 # _______request classification___________
 def classify_request(question: str):
 
@@ -61,15 +62,12 @@ def classify_request(question: str):
                     classify the request as insurance.
                 Return only valid JSON:
                 {"category": "insurance"}
-                """
+                """,
             },
-            {
-                "role": "user",
-                "content": question
-            }
+            {"role": "user", "content": question},
         ],
         format="json",
-        think=False
+        think=False,
     )
     # print("CLASSIFIER RAW OUTPUT:", response.message.content)
     print("FULL CLASSIFIER RESPONSE:", response.message.model_dump())
