@@ -2,6 +2,7 @@ import json
 import ollama
 import os
 from dotenv import load_dotenv
+from app.core.config import settings
 
 load_dotenv()
 MODEL_NAME = os.getenv("MODEL_NAME") or ""
@@ -10,7 +11,7 @@ MODEL_NAME = os.getenv("MODEL_NAME") or ""
 def classify_request(question: str):
 
     response = ollama.chat(
-        model=MODEL_NAME,
+        model=settings.model_name,
         messages=[
             {
                 "role": "system",
