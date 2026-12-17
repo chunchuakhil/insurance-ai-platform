@@ -10,6 +10,7 @@ from app.core.dependencies import get_db
 from app.api.schemas.customer import CustomerCreate, CustomerResponse
 from app.models.customer import Customer
 from app.repositories.customer_repository import CustomerRepository
+from sqlalchemy.exc import IntegrityError
 
 
 @customer_router.post(
@@ -17,9 +18,13 @@ from app.repositories.customer_repository import CustomerRepository
 )
 def create_customer(request: CustomerCreate, db: Session = Depends(get_db)):
     customer = Customer(**request.model_dump())
-
     repository = CustomerRepository(db)
-    return repository.create(customer)
+
+    try:
+        return repository.create(customer)
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Customer email already exists")
 
 
 @customer_router.get("/{customer_id}", response_model=CustomerResponse)
@@ -45,6 +50,7 @@ def update_customer(
 
     customer.full_name = request.full_name
     customer.email = request.email
+    customer.phone_number = request.phone_number
 
     return repository.update(customer)
 
